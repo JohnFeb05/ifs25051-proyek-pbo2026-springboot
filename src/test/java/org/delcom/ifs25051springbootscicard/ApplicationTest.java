@@ -1,0 +1,55 @@
+package org.delcom.ifs25051springbootscicard;
+
+import io.github.cdimascio.dotenv.Dotenv;
+import io.github.cdimascio.dotenv.DotenvBuilder;
+import io.github.cdimascio.dotenv.DotenvEntry;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringApplication;
+
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+class ApplicationTest {
+    @Test
+    void mainLoadsDotenvEntriesValidatesDatabaseAndStartsSpring() {
+        DotenvBuilder builder = mock(DotenvBuilder.class);
+        Dotenv dotenv = mock(Dotenv.class);
+        String oldValue = System.getProperty("SCICARD_TEST_DOTENV");
+        String oldConnection = System.getProperty("DB_CONNECTION");
+        System.setProperty("DB_CONNECTION", "POSTGRESQL");
+        when(builder.ignoreIfMissing()).thenReturn(builder);
+        when(builder.load()).thenReturn(dotenv);
+        when(dotenv.entries()).thenReturn(Set.of(new DotenvEntry("SCICARD_TEST_DOTENV", "loaded")));
+
+        try (var dotenvMock = mockStatic(Dotenv.class);
+             var springMock = mockStatic(SpringApplication.class)) {
+            dotenvMock.when(Dotenv::configure).thenReturn(builder);
+            String[] args = {"--spring.main.web-application-type=none"};
+            springMock.when(() -> SpringApplication.run(Application.class, args)).thenReturn(null);
+
+            Application.main(args);
+
+            assertEquals("loaded", System.getProperty("SCICARD_TEST_DOTENV"));
+            springMock.verify(() -> SpringApplication.run(Application.class, args));
+        } finally {
+            restoreProperty("SCICARD_TEST_DOTENV", oldValue);
+            restoreProperty("DB_CONNECTION", oldConnection);
+        }
+    }
+
+    @Test
+    void databaseConnectionAllowsPostgresAliasesAndMissingValue() {
+        assertDoesNotThrow(() -> Application.validateDatabaseConnection(null));
+        assertDoesNotThrow(() -> Application.validateDatabaseConnection("pgsql"));
+        assertDoesNotThrow(() -> Application.validateDatabaseConnection("POSTGRESQL"));
+        assertThrows(IllegalArgumentException.class,
+                () -> Application.validateDatabaseConnection("mysql"));
+    }
+
+    private static void restoreProperty(String key, String previousValue) {
+        if (previousValue == null) System.clearProperty(key);
+        else System.setProperty(key, previousValue);
+    }
+}

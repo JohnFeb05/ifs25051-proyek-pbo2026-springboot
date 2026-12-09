@@ -46,9 +46,30 @@ class LocalFileStorageTest {
         assertThrows(IllegalArgumentException.class,
                 () -> storage.store(new ByteArrayInputStream(new byte[8]), "image.gif"));
         assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[8]), "image"));
+        assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[8]), "image."));
+        assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[7]), "image.png"));
+        assertThrows(IllegalArgumentException.class,
                 () -> storage.store(new ByteArrayInputStream(new byte[]{1, 2, 3}), "image.jpg"));
         assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[]{(byte) 0xff, (byte) 0xd8}), "image.jpg"));
+        assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[]{(byte) 0xff, 0, (byte) 0xff}), "image.jpg"));
+        assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[]{(byte) 0xff, (byte) 0xd8, 0}), "image.jpg"));
+        assertThrows(IllegalArgumentException.class,
                 () -> storage.store(new ByteArrayInputStream(new byte[12]), "image.webp"));
+        assertThrows(IllegalArgumentException.class,
+                () -> storage.store(new ByteArrayInputStream(new byte[11]), "image.webp"));
+        assertRejectedWebp(new byte[]{'R', 0, 0, 0, 0, 0, 0, 0, 'W', 'E', 'B', 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 0, 0, 0, 0, 0, 0, 'W', 'E', 'B', 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 'F', 0, 0, 0, 0, 0, 'W', 'E', 'B', 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 0, 'E', 'B', 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 0, 'B', 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 0, 'P'});
+        assertRejectedWebp(new byte[]{'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'E', 'B', 0});
     }
 
     @Test
@@ -81,5 +102,20 @@ class LocalFileStorageTest {
             }
         };
         assertThrows(IllegalStateException.class, () -> storage.store(broken, "image.png"));
+    }
+
+    @Test
+    void preventsResolvedUploadPathsFromEscapingTheUploadDirectory() {
+        Path directory = tempDirectory.resolve("uploads").toAbsolutePath().normalize();
+
+        assertEquals(directory.resolve("image.png"), LocalFileStorage.resolveTarget(directory, "image.png"));
+        assertThrows(IllegalArgumentException.class,
+                () -> LocalFileStorage.resolveTarget(directory, Path.of("..", "outside.png").toString()));
+    }
+
+    private void assertRejectedWebp(byte[] content) {
+        assertThrows(IllegalArgumentException.class,
+                () -> new LocalFileStorage(tempDirectory.resolve("webp").toString())
+                        .store(new ByteArrayInputStream(content), "image.webp"));
     }
 }

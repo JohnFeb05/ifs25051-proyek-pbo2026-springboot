@@ -29,6 +29,16 @@ class JdbcUserRepositoryTest extends JdbcRepositoryTestSupport {
         assertNull(found.email());
     }
 
+    @Test void insertsUserWithExistingStudyDate() {
+        var repository = new JdbcUserRepository(jdbc);
+        var user = new User(UUID.randomUUID().toString(), "Returning", "returning@example.test", "returning",
+                "hash", Role.USER, null, 3, LocalDate.of(2026, 12, 8), LocalDateTime.now().withNano(0));
+
+        repository.save(user);
+
+        assertEquals(user, repository.findById(user.id()).orElseThrow());
+    }
+
     @Test void updatesUsersRecordsStudyDaysAndReturnsAllRows() {
         var repository = new JdbcUserRepository(jdbc);
         LocalDateTime createdAt = LocalDateTime.now().withNano(0);

@@ -37,13 +37,18 @@ public class LocalFileStorage implements FileStorage {
                 throw new IllegalArgumentException("Isi file tidak sesuai dengan format gambar yang diizinkan.");
             }
             Files.createDirectories(uploadDirectory);
-            Path target = uploadDirectory.resolve(filename).normalize();
-            if (!target.startsWith(uploadDirectory)) throw new IllegalArgumentException("Nama file tidak valid.");
+            Path target = resolveTarget(uploadDirectory, filename);
             Files.write(target, content);
             return "/uploads/" + filename;
         } catch (IOException exception) {
             throw new IllegalStateException("Gagal menyimpan file unggahan.", exception);
         }
+    }
+
+    static Path resolveTarget(Path directory, String filename) {
+        Path target = directory.resolve(filename).normalize();
+        if (!target.startsWith(directory)) throw new IllegalArgumentException("Nama file tidak valid.");
+        return target;
     }
 
     private static boolean isSupportedImage(byte[] bytes, String extension) {

@@ -12,11 +12,55 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.Provider;
+import java.security.Security;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AuthUseCaseTest {
+    @Test void passwordHasherValidatesInputsAndReportsLegacyHashesForRehash() throws Exception {
+        var hasher = new BCryptPasswordHasher();
+        assertThrows(IllegalArgumentException.class, () -> hasher.hash(null));
+        String bcryptHash = hasher.hash("strong-pass");
+        assertFalse(hasher.matches(null, bcryptHash));
+        assertFalse(hasher.matches("strong-pass", null));
+        assertFalse(hasher.matches("strong-pass", "not-a-hash"));
+        assertFalse(hasher.matches("another-pass", "0".repeat(64)));
+        assertFalse(hasher.needsRehash(bcryptHash));
+        assertTrue(hasher.needsRehash(null));
+        assertTrue(hasher.needsRehash("0".repeat(64)));
+        assertTrue(hasher.matches("legacy-pass", sha256("legacy-pass")));
+    }
+
+    @Test void reportsWhenSha256ProviderIsUnavailable() {
+        Provider[] providers = Security.getProviders();
+        var removedProviders = new java.util.ArrayList<Provider>();
+        try {
+            for (int i = 0; i < providers.length; i++) {
+                Provider provider = providers[i];
+                if (provider.getService("MessageDigest", "SHA-256") != null) {
+                    Security.removeProvider(provider.getName());
+                    removedProviders.add(provider);
+                }
+            }
+
+            var exception = assertThrows(IllegalStateException.class,
+                    () -> new BCryptPasswordHasher().matches("password", "0".repeat(64)));
+
+            assertTrue(exception.getMessage().contains("SHA-256"));
+        } finally {
+            for (Provider provider : removedProviders) {
+                int position = 1;
+                for (Provider original : providers) {
+                    if (original == provider) break;
+                    position++;
+                }
+                Security.insertProviderAt(provider, position);
+            }
+        }
+    }
+
     @Test void registrationRequiresUniqueUsernameAndHashesPassword() {
         var users = new InMemoryUserRepository();
         var hasher = new BCryptPasswordHasher();
@@ -69,5 +113,26 @@ class AuthUseCaseTest {
         assertTrue(hasher.matches("legacy-pass", loggedIn.password()));
         assertThrows(IllegalArgumentException.class,
                 () -> new LoginUserUseCase(users, hasher).execute("legacy@example.com", "legacy-pass"));
+    }
+
+    @Test void passwordHasherInterfaceDefaultsToNoRehash() {
+        var hasher = new org.delcom.ifs25051springbootscicard.domain.gateway.PasswordHasher() {
+            @Override
+            public String hash(String rawPassword) {
+                return rawPassword;
+            }
+
+            @Override
+            public boolean matches(String rawPassword, String hashedPassword) {
+                return rawPassword.equals(hashedPassword);
+            }
+        };
+
+        assertFalse(hasher.needsRehash("existing-hash"));
+    }
+
+    private static String sha256(String value) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(value.getBytes(StandardCharsets.UTF_8)));
     }
 }

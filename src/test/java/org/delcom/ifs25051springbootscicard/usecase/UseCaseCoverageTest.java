@@ -53,11 +53,14 @@ class UseCaseCoverageTest {
         assertThrows(IllegalArgumentException.class, () -> register.execute(null, "12345678"));
         assertThrows(IllegalArgumentException.class, () -> register.execute("ab", "12345678"));
         assertThrows(IllegalArgumentException.class, () -> register.execute("valid-name", "short"));
+        assertThrows(IllegalArgumentException.class, () -> register.execute("valid-name", null));
         var user = register.execute(" Valid.Name ", "password1");
         assertEquals("valid.name", user.username());
         assertEquals("hashed:password1", user.password());
         assertThrows(IllegalArgumentException.class,
                 () -> new LoginUserUseCase(users, passwords).execute("missing", "password1"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new LoginUserUseCase(users, passwords).execute(null, "password1"));
         assertThrows(IllegalArgumentException.class,
                 () -> new LoginUserUseCase(users, passwords).execute("valid.name", "wrong-pass"));
 
@@ -73,6 +76,8 @@ class UseCaseCoverageTest {
         var seed = new SeedAdminUseCase(users, passwords);
 
         seed.execute("Admin", "", "password");
+        seed.execute("Admin", null, "password");
+        seed.execute("Admin", "without-password", null);
         seed.execute("Admin", "admin", "");
         assertTrue(users.findAll().isEmpty());
 
@@ -80,8 +85,10 @@ class UseCaseCoverageTest {
         var admin = users.findByUsername("root").orElseThrow();
         assertEquals("Administrator", admin.name());
         assertEquals(Role.ADMIN, admin.role());
+        seed.execute(null, "second-root", "password");
+        assertEquals("Administrator", users.findByUsername("second-root").orElseThrow().name());
         seed.execute("Replacement", "root", "another");
-        assertEquals(1, users.findAll().size());
+        assertEquals(2, users.findAll().size());
         assertEquals("Administrator", users.findByUsername("root").orElseThrow().name());
     }
 
@@ -96,6 +103,7 @@ class UseCaseCoverageTest {
         var photo = update.execute("user", "With photo", new ByteArrayInputStream(new byte[]{1}), "new.png");
         assertEquals("/uploads/new.png", photo.photoPath());
         assertThrows(IllegalArgumentException.class, () -> update.execute("missing", "Name", null, null));
+        assertThrows(IllegalArgumentException.class, () -> update.execute("user", null, null, null));
         assertThrows(IllegalArgumentException.class, () -> update.execute("user", " ", null, null));
     }
 
@@ -120,6 +128,7 @@ class UseCaseCoverageTest {
         var cards = new InMemoryFlashcardRepository();
         var create = new CreateDeckUseCase(decks);
         assertThrows(IllegalArgumentException.class, () -> create.execute("owner", " ", ScienceSubject.FISIKA, "", false));
+        assertThrows(IllegalArgumentException.class, () -> create.execute("owner", null, ScienceSubject.FISIKA, "", false));
         assertThrows(IllegalArgumentException.class, () -> create.execute("owner", "Deck", null, "", false));
         Deck deck = create.execute("owner", " Deck ", ScienceSubject.FISIKA, "description", false);
         Deck publicDeck = create.execute("other", "Public", ScienceSubject.KIMIA, "", true);
@@ -132,6 +141,7 @@ class UseCaseCoverageTest {
         assertThrows(IllegalArgumentException.class, () -> update.execute("owner", "missing", "Name", ScienceSubject.FISIKA, "", false));
         assertThrows(IllegalArgumentException.class, () -> update.execute("intruder", deck.id(), "Name", ScienceSubject.FISIKA, "", false));
         assertThrows(IllegalArgumentException.class, () -> update.execute("owner", deck.id(), "", ScienceSubject.FISIKA, "", false));
+        assertThrows(IllegalArgumentException.class, () -> update.execute("owner", deck.id(), null, ScienceSubject.FISIKA, "", false));
         assertThrows(IllegalArgumentException.class, () -> update.execute("owner", deck.id(), "Name", null, "", false));
         Deck updated = update.execute("owner", deck.id(), " Updated ", ScienceSubject.KIMIA, "new", true);
         assertEquals("Updated", updated.title());
@@ -156,7 +166,13 @@ class UseCaseCoverageTest {
         assertThrows(IllegalArgumentException.class,
                 () -> create.execute("intruder", "deck", "front", "back", "", null, DifficultyLevel.EASY));
         assertThrows(IllegalArgumentException.class,
+                () -> create.execute("owner", "deck", null, "back", "", null, DifficultyLevel.EASY));
+        assertThrows(IllegalArgumentException.class,
+                () -> create.execute("owner", "deck", "front", null, "", null, DifficultyLevel.EASY));
+        assertThrows(IllegalArgumentException.class,
                 () -> create.execute("owner", "deck", "front", "back", "", null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> create.execute("owner", "deck", "front", " ", "", null, DifficultyLevel.EASY));
         Flashcard card = create.execute("owner", "deck", " front ", " back ", "", null, DifficultyLevel.EASY);
 
         var get = new GetFlashcardsUseCase(decks, cards);
@@ -169,8 +185,21 @@ class UseCaseCoverageTest {
         var update = new UpdateFlashcardUseCase(decks, cards);
         assertThrows(IllegalArgumentException.class,
                 () -> update.execute("owner", "missing", "front", "back", "", null, DifficultyLevel.EASY));
+        Flashcard orphan = new Flashcard("orphan-update", "missing-deck", "front", "back", "", null,
+                DifficultyLevel.EASY, NOW, NOW);
+        cards.save(orphan);
+        assertThrows(IllegalArgumentException.class,
+                () -> update.execute("owner", orphan.id(), "front", "back", "", null, DifficultyLevel.EASY));
         assertThrows(IllegalArgumentException.class,
                 () -> update.execute("owner", card.id(), "front", "back", "", null, null));
+        assertThrows(IllegalArgumentException.class,
+                () -> update.execute("owner", card.id(), null, "back", "", null, DifficultyLevel.EASY));
+        assertThrows(IllegalArgumentException.class,
+                () -> update.execute("owner", card.id(), "front", null, "", null, DifficultyLevel.EASY));
+        assertThrows(IllegalArgumentException.class,
+                () -> update.execute("owner", card.id(), " ", "back", "", null, DifficultyLevel.EASY));
+        assertThrows(IllegalArgumentException.class,
+                () -> update.execute("owner", card.id(), "front", " ", "", null, DifficultyLevel.EASY));
         assertThrows(IllegalArgumentException.class,
                 () -> update.execute("intruder", card.id(), "front", "back", "", null, DifficultyLevel.EASY));
         Flashcard updated = update.execute("owner", card.id(), "new front", "new back", "hint", null, DifficultyLevel.HARD);
@@ -179,6 +208,11 @@ class UseCaseCoverageTest {
 
         var delete = new DeleteFlashcardUseCase(decks, cards);
         assertThrows(IllegalArgumentException.class, () -> delete.execute("owner", "missing"));
+        Flashcard orphanForDelete = new Flashcard("orphan-delete", "missing-deck", "front", "back", "", null,
+                DifficultyLevel.EASY, NOW, NOW);
+        cards.save(orphanForDelete);
+        assertThrows(IllegalArgumentException.class,
+                () -> delete.execute("owner", orphanForDelete.id()));
         assertThrows(IllegalArgumentException.class, () -> delete.execute("intruder", card.id()));
         delete.execute("owner", card.id());
         assertTrue(cards.findById(card.id()).isEmpty());
@@ -193,6 +227,7 @@ class UseCaseCoverageTest {
                 "front", "back", "hint", DifficultyLevel.MEDIUM));
         var useCase = new GenerateAiFlashcardsUseCase((material, count) -> generated, decks, cards);
 
+        assertThrows(IllegalArgumentException.class, () -> useCase.preview(null, 1));
         assertThrows(IllegalArgumentException.class, () -> useCase.preview(" ", 1));
         assertThrows(IllegalArgumentException.class, () -> useCase.preview("material", 0));
         assertThrows(IllegalArgumentException.class, () -> useCase.preview("material", 31));
@@ -222,6 +257,8 @@ class UseCaseCoverageTest {
         var quiz = new GenerateQuizUseCase(decks, cards);
         assertThrows(IllegalArgumentException.class, () -> quiz.execute("owner", "missing"));
         assertThrows(IllegalArgumentException.class, () -> quiz.execute("intruder", "deck"));
+        decks.save(deck("public-deck", "other", "Public", true));
+        assertTrue(quiz.execute("visitor", "public-deck").isEmpty());
         assertEquals(3, quiz.execute("owner", "deck").size());
         assertEquals(List.of(), new GenerateQuizUseCase(decks, new InMemoryFlashcardRepository())
                 .execute("owner", "deck"));
@@ -232,6 +269,8 @@ class UseCaseCoverageTest {
         var study = new StartStudySessionUseCase(decks, cards, progress);
         assertThrows(IllegalArgumentException.class, () -> study.due("owner", "missing"));
         assertThrows(IllegalArgumentException.class, () -> study.due("intruder", "deck"));
+        decks.save(deck("public-study-deck", "other", "Public", true));
+        assertTrue(study.due("visitor", "public-study-deck").isEmpty());
         assertEquals(2, study.due("owner", "deck").size());
 
         var summary = new GetStudySummaryUseCase(decks, cards, progress).execute("owner");

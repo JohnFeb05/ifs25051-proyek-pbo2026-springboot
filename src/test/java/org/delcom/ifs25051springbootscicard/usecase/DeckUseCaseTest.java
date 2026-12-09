@@ -22,6 +22,11 @@ class DeckUseCaseTest {
         assertEquals("learner", clone.userId());
         assertEquals(1, cards.findByDeckId(clone.id()).size());
         assertThrows(IllegalArgumentException.class,
+                () -> new ClonePublicDeckUseCase(decks, cards).execute("learner", "missing"));
+        assertThrows(IllegalArgumentException.class,
                 () -> new ClonePublicDeckUseCase(decks, cards).execute("owner", source.id()));
+        var privateSource = create.execute("owner", "Private", ScienceSubject.FISIKA, "", false);
+        assertThrows(IllegalArgumentException.class,
+                () -> new ClonePublicDeckUseCase(decks, cards).execute("learner", privateSource.id()));
     }
 }

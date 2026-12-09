@@ -23,10 +23,15 @@ public class OpenAiFlashcardGenerator implements FlashcardAiGenerator {
     private final HttpClient client;
 
     public OpenAiFlashcardGenerator(String apiKey, String baseUrl, String model) {
+        this(apiKey, baseUrl, model,
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build());
+    }
+
+    OpenAiFlashcardGenerator(String apiKey, String baseUrl, String model, HttpClient client) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
         this.model = model;
-        this.client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+        this.client = client;
     }
 
     @Override

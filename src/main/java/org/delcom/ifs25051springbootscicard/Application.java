@@ -14,12 +14,11 @@ public class Application implements AppShellConfigurator {
     public static void main(String[] args) {
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
         dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
-        validateDatabaseConnection();
+        validateDatabaseConnection(System.getProperty("DB_CONNECTION", System.getenv("DB_CONNECTION")));
         SpringApplication.run(Application.class, args);
     }
 
-    private static void validateDatabaseConnection() {
-        String connection = System.getProperty("DB_CONNECTION", System.getenv("DB_CONNECTION"));
+    static void validateDatabaseConnection(String connection) {
         if (connection != null && !connection.equalsIgnoreCase("pgsql")
                 && !connection.equalsIgnoreCase("postgresql")) {
             throw new IllegalArgumentException("DB_CONNECTION hanya mendukung pgsql.");
