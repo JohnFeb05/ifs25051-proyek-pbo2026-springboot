@@ -18,5 +18,17 @@ class JdbcDeckRepositoryTest extends JdbcRepositoryTestSupport {
                 ScienceSubject.KIMIA, "", false, now, now));
         assertEquals(1, repository.findByUserId("user-1", ScienceSubject.FISIKA, "fisika").size());
         assertEquals(2, repository.findByUserId("user-1", null, null).size());
+        Deck stored = repository.findByUserId("user-1", ScienceSubject.FISIKA, "fisika").get(0);
+        assertEquals(stored, repository.findById(stored.id()).orElseThrow());
+        assertTrue(repository.findById("missing").isEmpty());
+
+        Deck updated = stored.withDetails("Fisika Lanjutan", ScienceSubject.FISIKA, "updated", true);
+        assertEquals(updated, repository.save(updated));
+        assertEquals(2, repository.countByUserId("user-1"));
+        assertEquals(1, repository.findPublicDecks().size());
+        assertEquals(repository.findPublicDecks(), repository.findAllPublicDecks());
+        repository.deleteById(updated.id());
+        repository.deleteById("missing");
+        assertEquals(1, repository.countByUserId("user-1"));
     }
 }

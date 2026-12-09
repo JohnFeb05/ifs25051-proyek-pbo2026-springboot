@@ -4,6 +4,7 @@ import org.delcom.ifs25051springbootscicard.domain.entity.User;
 import org.delcom.ifs25051springbootscicard.domain.enums.Role;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,5 +27,28 @@ class JdbcUserRepositoryTest extends JdbcRepositoryTestSupport {
 
         assertEquals(user.id(), found.id());
         assertNull(found.email());
+    }
+
+    @Test void updatesUsersRecordsStudyDaysAndReturnsAllRows() {
+        var repository = new JdbcUserRepository(jdbc);
+        LocalDateTime createdAt = LocalDateTime.now().withNano(0);
+        var user = new User(UUID.randomUUID().toString(), "Test", "test@example.test", "tester", "hash",
+                Role.USER, null, 0, null, createdAt);
+        repository.save(user);
+        assertEquals(user, repository.findById(user.id()).orElseThrow());
+        assertTrue(repository.findById("missing").isEmpty());
+
+        var updated = user.withProfile("Updated", "/uploads/photo.png");
+        repository.save(updated);
+        assertEquals(updated, repository.findByUsername("TESTER").orElseThrow());
+        assertEquals(1, repository.findAll().size());
+
+        LocalDate firstDay = LocalDate.of(2026, 12, 1);
+        assertEquals(1, repository.recordStudyDay(user.id(), firstDay).streakDays());
+        assertEquals(1, repository.recordStudyDay(user.id(), firstDay).streakDays());
+        assertEquals(2, repository.recordStudyDay(user.id(), firstDay.plusDays(1)).streakDays());
+        assertEquals(1, repository.recordStudyDay(user.id(), firstDay.plusDays(4)).streakDays());
+        assertThrows(IllegalArgumentException.class, () -> repository.recordStudyDay("missing", firstDay));
+        assertTrue(repository.findByEmail(null).isEmpty());
     }
 }

@@ -17,6 +17,27 @@ pipeline {
     }
 
     stages {
+        stage('Validate CI/CD Configuration') {
+            steps {
+                script {
+                    def requiredVariables = [
+                        'URL_REDEPLOY',
+                        'URL_PROGRESS',
+                        'DEPLOY_TOKEN',
+                        'WEBSITE_ID'
+                    ]
+
+                    requiredVariables.each { variableName ->
+                        def value = env."${variableName}"
+                        if (value == null || value.trim().isEmpty()) {
+                            error("Variabel Jenkins ${variableName} belum dikonfigurasi.")
+                        }
+                    }
+
+                    echo "Konfigurasi deploy Jenkins tersedia."
+                }
+            }
+        }
 
         // ============================================================
         // CHECKOUT
@@ -189,6 +210,7 @@ pipeline {
                         sonar-scanner \
                             -Dsonar.java.binaries=target/classes \
                             -Dsonar.java.test.binaries=target/test-classes \
+                            -Dsonar.projectVersion=${env.BUILD_NUMBER} \
                             -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
 
                         echo "=== SonarQube Analysis Completed ==="

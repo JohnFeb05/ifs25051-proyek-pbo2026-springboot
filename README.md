@@ -18,3 +18,25 @@ New account registration asks only for a username and password. The display name
 ## Tests
 
 Run `mvn test`. Unit tests use in-memory repositories; JDBC repository tests use H2 in PostgreSQL compatibility mode.
+
+## Jenkins CI/CD
+
+The pipeline in `Jenkinsfile` runs Maven tests and JaCoCo coverage, archives a Spring Boot JAR, scans vulnerabilities with Trivy, analyzes the code with SonarQube, waits for the Sonar quality gate, and requests deployment.
+
+Configure these Jenkins job or folder environment variables before starting a build:
+
+- `URL_REDEPLOY`: deployment API URL that receives the redeploy request.
+- `URL_PROGRESS`: deployment API URL that returns deployment status.
+- `DEPLOY_TOKEN`: access token for the deployment API.
+- `WEBSITE_ID`: target website identifier.
+
+Configure a Jenkins SonarQube server named `SonarQube` under **Manage Jenkins > System** and install these plugins:
+
+- Docker Pipeline
+- Pipeline Utility Steps (`readJSON`)
+- JUnit
+- Warnings Next Generation
+- Maven Integration
+- SonarQube Scanner
+
+The Jenkins agent that runs Docker must allow Jenkins to access `/var/run/docker.sock`, use a Docker network named `cicd-network`, and run a container named `cicd-jenkins` for publishing artifacts. The pipeline also requires Docker because build, Sonar, Trivy, and deploy stages run in separate containers.

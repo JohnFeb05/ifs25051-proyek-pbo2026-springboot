@@ -26,6 +26,19 @@ class JdbcStudyProgressRepositoryTest extends JdbcRepositoryTestSupport {
         repository.save(new StudyProgress(UUID.randomUUID().toString(), "user-1", card.id(), 4,
                 now.plusDays(3), now.plusDays(1), 2));
         assertEquals(4, repository.findByUserAndFlashcard("user-1", card.id()).orElseThrow().boxLevel());
+        assertTrue(repository.findByUserAndFlashcard("user-1", "missing").isEmpty());
+        assertEquals(1, repository.findByUserId("user-1").size());
+        assertEquals(0, repository.findDueByUserId("user-1", now.plusDays(2)).size());
         assertEquals(1, repository.countMasteredByUserId("user-1"));
+
+        String secondCardId = UUID.randomUUID().toString();
+        new JdbcFlashcardRepository(jdbc).save(
+                new Flashcard(secondCardId, deckId, "Planet?", "Benda langit", "", null,
+                        DifficultyLevel.EASY, now, now));
+        repository.save(new StudyProgress(UUID.randomUUID().toString(), "user-1", secondCardId, 1,
+                now.plusDays(1), null, 0));
+        assertNull(repository.findByUserAndFlashcard("user-1", secondCardId).orElseThrow().lastReviewedAt());
+        assertEquals(2, repository.findByUserId("user-1").size());
+        assertEquals(0, repository.countMasteredByUserId("another-user"));
     }
 }
