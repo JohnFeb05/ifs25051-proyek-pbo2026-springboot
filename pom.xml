@@ -30,6 +30,16 @@
         <java.version>25</java.version>
         <vaadin.version>25.3.4</vaadin.version>
         <jacoco.version>0.8.14</jacoco.version>
+
+        <!-- Konfigurasi SonarQube -->
+        <sonar.projectKey>ifs25051-proyek-pbo2026-springboot-2</sonar.projectKey>
+        <sonar.projectName>ifs25051-proyek-pbo2026-springboot-2</sonar.projectName>
+        <sonar.sources>src/main/java</sonar.sources>
+        <sonar.tests>src/test/java</sonar.tests>
+        <sonar.java.binaries>target/classes</sonar.java.binaries>
+        <sonar.java.test.binaries>target/test-classes</sonar.java.test.binaries>
+        <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+        <sonar.coverage.exclusions>**/framework/ui/**,**/framework/security/**</sonar.coverage.exclusions>
     </properties>
     <dependencyManagement>
         <dependencies>
