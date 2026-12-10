@@ -20,6 +20,8 @@ import org.delcom.ifs25051springbootscicard.usecase.auth.UpdateProfileUseCase;
 @Route(value = "profile", layout = MainLayout.class)
 @PageTitle("Profil | SciCard")
 public class ProfileView extends AuthenticatedView {
+    private static final String FIELD_WIDTH = "min(100%, 500px)";
+
     public ProfileView(UpdateProfileUseCase update) {
         addClassName("page-shell");
         setWidthFull();
@@ -27,19 +29,19 @@ public class ProfileView extends AuthenticatedView {
         add(new H2("Profil"));
         TextField name = new TextField("Nama");
         name.setValue(user().name());
-        name.setWidth("min(100%, 500px)");
+        name.setWidth(FIELD_WIDTH);
         Component loginId;
         if (user().username() != null) {
             TextField username = new TextField("Username");
             username.setValue(user().username());
             username.setReadOnly(true);
-            username.setWidth("min(100%, 500px)");
+            username.setWidth(FIELD_WIDTH);
             loginId = username;
         } else {
             EmailField email = new EmailField("Email");
             email.setValue(user().email());
             email.setReadOnly(true);
-            email.setWidth("min(100%, 500px)");
+            email.setWidth(FIELD_WIDTH);
             loginId = email;
         }
         if (user().photoPath() != null) {

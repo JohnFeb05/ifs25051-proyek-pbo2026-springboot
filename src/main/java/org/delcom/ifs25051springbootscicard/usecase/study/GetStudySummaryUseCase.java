@@ -6,7 +6,9 @@ import org.delcom.ifs25051springbootscicard.domain.repository.StudyProgressRepos
 import java.time.LocalDateTime;
 
 public class GetStudySummaryUseCase {
-    private final DeckRepository decks; private final FlashcardRepository cards; private final StudyProgressRepository progress;
+    private final DeckRepository decks;
+    private final FlashcardRepository cards;
+    private final StudyProgressRepository progress;
     public GetStudySummaryUseCase(DeckRepository decks, FlashcardRepository cards, StudyProgressRepository progress) {
         this.decks = decks; this.cards = cards; this.progress = progress;
     }

@@ -18,7 +18,7 @@ public final class SpacedRepetitionCalculator {
         LocalDateTime due = switch (rating) {
             case AGAIN -> now.plusMinutes(10);
             case HARD -> now.plusDays(1);
-            case EASY -> now.plusDays(3 + Math.min(box, 4));
+            case EASY -> now.plusDays(3L + Math.min(box, 4));
         };
         return new StudyProgress(current == null ? UUID.randomUUID().toString() : current.id(),
                 userId, flashcardId, nextBox, due, now, count + 1);

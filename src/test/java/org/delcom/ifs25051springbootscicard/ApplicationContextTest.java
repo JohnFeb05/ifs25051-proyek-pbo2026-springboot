@@ -17,6 +17,7 @@ class ApplicationContextTest {
     private final HttpClient http = HttpClient.newHttpClient();
 
     @Test void applicationContextStartsWithTestDatabase() {
+        // SpringBootTest context initialization is the assertion for this test.
     }
 
     @Test void loginRouteRespondsOverHttp() throws Exception {

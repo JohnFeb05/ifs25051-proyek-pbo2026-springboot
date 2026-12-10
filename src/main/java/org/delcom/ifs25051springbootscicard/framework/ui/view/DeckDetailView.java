@@ -68,6 +68,16 @@ public class DeckDetailView extends AuthenticatedView {
         content.removeAll();
         content.add(new H2(deck.title()), new Paragraph(deck.description() == null ? "" : deck.description()),
                 new Span(deck.subject().name() + (deck.isPublic() ? " · Publik" : " · Privat")));
+        content.add(createActions());
+        List<Flashcard> cards = getCards.execute(user().id(), deckId);
+        if (cards.isEmpty()) {
+            content.add(new Paragraph("Deck ini belum memiliki kartu."));
+        } else {
+            cards.forEach(this::addFlashcard);
+        }
+    }
+
+    private HorizontalLayout createActions() {
         Button add = new Button("Tambah flashcard", event -> openEditor(null));
         Button ai = new Button("Buat dengan AI", event -> openAi());
         Button study = new Button("Mulai belajar", event -> getUI().ifPresent(ui -> ui.navigate("study/" + deckId)));
@@ -76,34 +86,48 @@ public class DeckDetailView extends AuthenticatedView {
         HorizontalLayout actions = new HorizontalLayout(study, quiz);
         actions.addClassName("deck-actions");
         if (owner) actions.add(add, ai);
-        content.add(actions);
-        List<Flashcard> cards = getCards.execute(user().id(), deckId);
-        if (cards.isEmpty()) content.add(new Paragraph("Deck ini belum memiliki kartu."));
-        cards.forEach(card -> {
-            VerticalLayout cardPanel = new VerticalLayout();
-            cardPanel.addClassNames("surface", "deck-flashcard");
-            cardPanel.setWidthFull();
-            cardPanel.add(new H2("Pertanyaan"), new ScienceFormulaRenderer(card.frontText()),
-                    new H2("Jawaban"), new ScienceFormulaRenderer(card.backText()),
-                    new Span("Kesulitan: " + card.difficultyLevel().name()));
-            if (card.hint() != null && !card.hint().isBlank()) cardPanel.add(new Paragraph("Petunjuk: " + card.hint()));
-            if (card.imagePath() != null && !card.imagePath().isBlank()) {
-                Image image = new Image(card.imagePath(), "Diagram flashcard");
-                image.setMaxWidth("240px");
-                image.getStyle().set("cursor", "zoom-in");
-                image.addClickListener(event -> new ImageZoomModal(card.imagePath()).open());
-                cardPanel.add(image);
+        return actions;
+    }
+
+    private void addFlashcard(Flashcard card) {
+        VerticalLayout cardPanel = new VerticalLayout();
+        cardPanel.addClassNames("surface", "deck-flashcard");
+        cardPanel.setWidthFull();
+        cardPanel.add(new H2("Pertanyaan"), new ScienceFormulaRenderer(card.frontText()),
+                new H2("Jawaban"), new ScienceFormulaRenderer(card.backText()),
+                new Span("Kesulitan: " + card.difficultyLevel().name()));
+        addHint(cardPanel, card);
+        addImage(cardPanel, card);
+        if (deck.userId().equals(user().id())) addCardActions(cardPanel, card);
+        content.add(cardPanel);
+    }
+
+    private void addHint(VerticalLayout cardPanel, Flashcard card) {
+        if (card.hint() != null && !card.hint().isBlank()) {
+            cardPanel.add(new Paragraph("Petunjuk: " + card.hint()));
+        }
+    }
+
+    private void addImage(VerticalLayout cardPanel, Flashcard card) {
+        if (card.imagePath() == null || card.imagePath().isBlank()) return;
+        Image image = new Image(card.imagePath(), "Diagram flashcard");
+        image.setMaxWidth("240px");
+        image.getStyle().set("cursor", "zoom-in");
+        image.addClickListener(event -> new ImageZoomModal(card.imagePath()).open());
+        cardPanel.add(image);
+    }
+
+    private void addCardActions(VerticalLayout cardPanel, Flashcard card) {
+        Button edit = new Button("Edit", event -> openEditor(card));
+        Button remove = new Button("Hapus", event -> {
+            try {
+                deleteCard.execute(user().id(), card.id());
+                load();
+            } catch (RuntimeException exception) {
+                Notification.show(exception.getMessage());
             }
-            if (owner) {
-                Button edit = new Button("Edit", event -> openEditor(card));
-                Button remove = new Button("Hapus", event -> {
-                    try { deleteCard.execute(user().id(), card.id()); load(); }
-                    catch (RuntimeException exception) { Notification.show(exception.getMessage()); }
-                });
-                cardPanel.add(new HorizontalLayout(edit, remove));
-            }
-            content.add(cardPanel);
         });
+        cardPanel.add(new HorizontalLayout(edit, remove));
     }
 
     private void openEditor(Flashcard card) {

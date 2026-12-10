@@ -11,7 +11,8 @@ import java.util.List;
 
 public class StartStudySessionUseCase {
     private final DeckRepository decks;
-    private final FlashcardRepository cards; private final StudyProgressRepository progress;
+    private final FlashcardRepository cards;
+    private final StudyProgressRepository progress;
     public StartStudySessionUseCase(DeckRepository decks, FlashcardRepository cards, StudyProgressRepository progress) {
         this.decks = decks; this.cards = cards; this.progress = progress;
     }

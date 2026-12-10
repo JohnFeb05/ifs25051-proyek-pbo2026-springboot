@@ -8,7 +8,9 @@ import org.delcom.ifs25051springbootscicard.domain.repository.FlashcardRepositor
 import java.util.List;
 
 public class GenerateAiFlashcardsUseCase {
-    private final FlashcardAiGenerator generator; private final DeckRepository decks; private final FlashcardRepository cards;
+    private final FlashcardAiGenerator generator;
+    private final DeckRepository decks;
+    private final FlashcardRepository cards;
     public GenerateAiFlashcardsUseCase(FlashcardAiGenerator generator, DeckRepository decks, FlashcardRepository cards) {
         this.generator = generator; this.decks = decks; this.cards = cards;
     }

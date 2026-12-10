@@ -21,7 +21,6 @@ public class QuizView extends AuthenticatedView {
     private final VerticalLayout content = new VerticalLayout();
     private List<GenerateQuizUseCase.QuizQuestion> questions = List.of();
     private final List<GenerateQuizUseCase.QuizQuestion> wrong = new ArrayList<>();
-    private String deckId;
     private int index;
     private int score;
 
@@ -36,20 +35,20 @@ public class QuizView extends AuthenticatedView {
     @Override public void beforeEnter(BeforeEnterEvent event) {
         super.beforeEnter(event);
         if (user() == null) return;
-        deckId = event.getRouteParameters().get("deckId").orElse("");
+        String deckId = event.getRouteParameters().get("deckId").orElse("");
         try {
             questions = quiz.execute(user().id(), deckId);
             wrong.clear();
             index = 0;
             score = 0;
-            renderQuestion();
+            renderQuestion(deckId);
         } catch (RuntimeException exception) {
             content.removeAll();
             content.add(new Paragraph(exception.getMessage()));
         }
     }
 
-    private void renderQuestion() {
+    private void renderQuestion(String deckId) {
         content.removeAll();
         if (questions.isEmpty()) {
             content.add(new H2("Deck belum memiliki flashcard."));
@@ -84,7 +83,7 @@ public class QuizView extends AuthenticatedView {
                 if (answer.equals(question.correctAnswer())) score++;
                 else wrong.add(question);
                 index++;
-                renderQuestion();
+                renderQuestion(deckId);
             });
             option.addClassName("quiz-answer");
             content.add(option);

@@ -38,8 +38,14 @@ public class JdbcUserRepository implements UserRepository {
     public List<User> findAll() { return jdbc.query("SELECT * FROM users ORDER BY created_at", MAPPER); }
     public User recordStudyDay(String userId, LocalDate today) {
         User user = findById(userId).orElseThrow(() -> new IllegalArgumentException("Pengguna tidak ditemukan."));
-        int streak = today.equals(user.lastStudyDate()) ? user.streakDays()
-                : today.minusDays(1).equals(user.lastStudyDate()) ? user.streakDays() + 1 : 1;
+        int streak;
+        if (today.equals(user.lastStudyDate())) {
+            streak = user.streakDays();
+        } else if (today.minusDays(1).equals(user.lastStudyDate())) {
+            streak = user.streakDays() + 1;
+        } else {
+            streak = 1;
+        }
         return save(new User(user.id(), user.name(), user.email(), user.username(), user.password(), user.role(),
                 user.photoPath(), streak, today, user.createdAt()));
     }

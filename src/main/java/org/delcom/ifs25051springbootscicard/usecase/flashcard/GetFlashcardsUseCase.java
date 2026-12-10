@@ -7,7 +7,8 @@ import org.delcom.ifs25051springbootscicard.domain.repository.FlashcardRepositor
 import java.util.List;
 
 public class GetFlashcardsUseCase {
-    private final DeckRepository decks; private final FlashcardRepository cards;
+    private final DeckRepository decks;
+    private final FlashcardRepository cards;
     public GetFlashcardsUseCase(DeckRepository decks, FlashcardRepository cards) { this.decks = decks; this.cards = cards; }
     public List<Flashcard> execute(String userId, String deckId) {
         Deck deck = decks.findById(deckId).orElseThrow(() -> new IllegalArgumentException("Deck tidak ditemukan."));

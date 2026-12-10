@@ -13,6 +13,8 @@ import org.delcom.ifs25051springbootscicard.domain.entity.User;
 import org.delcom.ifs25051springbootscicard.framework.security.AuthSession;
 
 public class MainLayout extends AppLayout implements AfterNavigationObserver {
+    private static final String ADMIN_ROUTE = "admin";
+
     private final Span identity = new Span();
     private final VerticalLayout menu = new VerticalLayout();
 
@@ -26,7 +28,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         menu.addClassName("nav-menu");
         menu.add(nav("Dashboard", "dashboard"), nav("Jelajahi", "explore"),
                 nav("Profil", "profile"));
-        if (AuthSession.isAdmin()) menu.add(nav("Admin", "admin"));
+        if (AuthSession.isAdmin()) menu.add(nav("Admin", ADMIN_ROUTE));
         addToDrawer(menu);
     }
 
@@ -38,8 +40,8 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         }
         identity.setText(user.name());
         if (user.role() == org.delcom.ifs25051springbootscicard.domain.enums.Role.ADMIN
-                && menu.getChildren().noneMatch(component -> component instanceof Anchor a && a.getHref().contains("admin"))) {
-            menu.add(nav("Admin", "admin"));
+                && menu.getChildren().noneMatch(component -> component instanceof Anchor a && a.getHref().contains(ADMIN_ROUTE))) {
+            menu.add(nav("Admin", ADMIN_ROUTE));
         }
         String currentPath = event.getLocation().getPath();
         if (currentPath.startsWith("deck/") || currentPath.startsWith("study/")

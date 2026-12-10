@@ -32,8 +32,8 @@
         <jacoco.version>0.8.14</jacoco.version>
 
         <!-- Konfigurasi SonarQube -->
-        <sonar.projectKey>ifs25051-proyek-pbo2026-springboot-2</sonar.projectKey>
-        <sonar.projectName>ifs25051-proyek-pbo2026-springboot-2</sonar.projectName>
+        <sonar.projectKey>ifs25051-proyek-pbo2026-springboot</sonar.projectKey>
+        <sonar.projectName>ifs25051-proyek-pbo2026-springboot</sonar.projectName>
         <sonar.sources>src/main/java</sonar.sources>
         <sonar.tests>src/test/java</sonar.tests>
         <sonar.java.binaries>target/classes</sonar.java.binaries>

@@ -6,7 +6,8 @@ import org.delcom.ifs25051springbootscicard.domain.repository.DeckRepository;
 import org.delcom.ifs25051springbootscicard.domain.repository.FlashcardRepository;
 
 public class DeleteFlashcardUseCase {
-    private final DeckRepository decks; private final FlashcardRepository cards;
+    private final DeckRepository decks;
+    private final FlashcardRepository cards;
     public DeleteFlashcardUseCase(DeckRepository decks, FlashcardRepository cards) { this.decks = decks; this.cards = cards; }
     public void execute(String userId, String cardId) {
         Flashcard card = cards.findById(cardId).orElseThrow(() -> new IllegalArgumentException("Flashcard tidak ditemukan."));

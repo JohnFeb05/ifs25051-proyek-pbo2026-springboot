@@ -125,7 +125,6 @@ class UseCaseCoverageTest {
     @Test
     void deckUseCasesValidateOwnershipAndExposeListingOperations() {
         var decks = new InMemoryDeckRepository();
-        var cards = new InMemoryFlashcardRepository();
         var create = new CreateDeckUseCase(decks);
         assertThrows(IllegalArgumentException.class, () -> create.execute("owner", " ", ScienceSubject.FISIKA, "", false));
         assertThrows(IllegalArgumentException.class, () -> create.execute("owner", null, ScienceSubject.FISIKA, "", false));
