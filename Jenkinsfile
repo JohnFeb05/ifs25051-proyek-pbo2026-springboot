@@ -22,13 +22,6 @@ pipeline {
         // CHECKOUT
         // ============================================================
         stage('Checkout') {
-            agent {
-                docker {
-                    image 'alpine:3.21'
-                    reuseNode true
-                }
-            }
-
             steps {
                 checkout scm
             }
@@ -175,7 +168,7 @@ pipeline {
                 docker {
                     image 'sonarsource/sonar-scanner-cli:latest'
                     reuseNode true
-                    args '--network cicd-network'
+                    args '--entrypoint="" --network cicd-network'
                 }
             }
 
@@ -347,7 +340,7 @@ pipeline {
                 docker {
                     image 'curlimages/curl:8.15.0'
                     reuseNode true
-                    args '--network cicd-network'
+                    args '--entrypoint="" --network cicd-network'
                 }
             }
 

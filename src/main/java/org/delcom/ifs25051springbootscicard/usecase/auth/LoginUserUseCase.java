@@ -21,9 +21,6 @@ public class LoginUserUseCase {
         if (!passwords.matches(password, user.password())) {
             throw new IllegalArgumentException("Username atau kata sandi tidak valid.");
         }
-        if (passwords.needsRehash(user.password())) {
-            user = users.save(user.withPassword(passwords.hash(password)));
-        }
         return user;
     }
 }

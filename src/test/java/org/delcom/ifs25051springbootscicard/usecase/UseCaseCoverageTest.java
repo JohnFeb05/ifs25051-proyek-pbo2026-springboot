@@ -64,9 +64,8 @@ class UseCaseCoverageTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new LoginUserUseCase(users, passwords).execute("valid.name", "wrong-pass"));
 
-        passwords.rehash = true;
-        var rehashed = new LoginUserUseCase(users, passwords).execute("valid.name", "password1");
-        assertEquals("hashed:password1", rehashed.password());
+        var loggedIn = new LoginUserUseCase(users, passwords).execute("valid.name", "password1");
+        assertEquals("valid.name", loggedIn.username());
     }
 
     @Test
@@ -288,8 +287,6 @@ class UseCaseCoverageTest {
     }
 
     private static final class StubPasswordHasher implements PasswordHasher {
-        private boolean rehash;
-
         @Override
         public String hash(String rawPassword) {
             return "hashed:" + rawPassword;
@@ -298,11 +295,6 @@ class UseCaseCoverageTest {
         @Override
         public boolean matches(String rawPassword, String hashedPassword) {
             return ("hashed:" + rawPassword).equals(hashedPassword);
-        }
-
-        @Override
-        public boolean needsRehash(String hashedPassword) {
-            return rehash;
         }
     }
 }
