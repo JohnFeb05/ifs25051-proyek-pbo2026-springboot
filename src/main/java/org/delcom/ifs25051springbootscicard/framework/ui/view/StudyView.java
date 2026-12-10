@@ -41,8 +41,10 @@ public class StudyView extends AuthenticatedView {
     private static final List<Pattern> SCIENCE_METADATA_PATTERNS = List.of(
             Pattern.compile("(?<![\\p{L}\\d])[A-Z][A-Za-z0-9₀-₉]{0,60}(?:\\s{0,20}[=×÷+−*/^]\\s{0,20}[A-Za-z0-9₀-₉().]{1,60}){1,8}(?![\\p{L}])"),
             Pattern.compile("(?<![\\p{L}\\d])[A-Z][a-z]?[0-9₀-₉]+[A-Z][a-z]?[0-9₀-₉]*(?![\\p{L}])"),
-            Pattern.compile("(?<![\\p{L}\\d])\\d++(?:[.,]\\d++)?\\s?(?:°C|°F|m/s(?:²|\\^2)?|km/h|kg|g|mg|cm|mm|km|mL|L|m|s|N|J|W|Pa|Hz|mol|V|A|Ω|%)(?![\\p{L}])"),
-            Pattern.compile("(?<![\\p{L}\\d])(?:m/s(?:²|\\^2)?|km/h|kg|mg|mL|cm|mm|km|°C|°F|N|J|W|Pa|Hz|mol|V|Ω|%)(?![\\p{L}])"));
+            Pattern.compile("(?<![\\p{L}\\d])\\d++(?:[.,]\\d++)?\\s?(?:m/s(?:²|\\^2)?|km/h|°[CF]|[ΩAJNVWgLsm%])(?![\\p{L}])"),
+            Pattern.compile("(?<![\\p{L}\\d])\\d++(?:[.,]\\d++)?\\s?(?:[ckm]m|[km]g|mL|mol|Pa|Hz)(?![\\p{L}])"),
+            Pattern.compile("(?<![\\p{L}\\d])(?:m/s(?:²|\\^2)?|km/h|°[CF]|[ΩJNVW%])(?![\\p{L}])"),
+            Pattern.compile("(?<![\\p{L}\\d])(?:[ckm]m|[km]g|mL|mol|Pa|Hz)(?![\\p{L}])"));
     private static final Pattern YEAR_METADATA = Pattern.compile("\\b(?:1\\d{3}|20\\d{2})\\b");
     private static final Pattern PERSON_METADATA = Pattern.compile(
             "(?iu)\\b(?:tokoh|presiden|raja|pahlawan|pemimpin)\\s*(?::|adalah|-)\\s*([^,.;\\n]+)");
@@ -148,9 +150,8 @@ public class StudyView extends AuthenticatedView {
         Paragraph hintText = new Paragraph("Petunjuk: " + (card.hint() == null ? "" : card.hint()));
         hintText.setVisible(false);
         boolean hasHint = card.hint() != null && !card.hint().isBlank();
-        Button hint = new Button("Lihat petunjuk", event -> {
-            hintText.setVisible(hasHint && !hintText.isVisible());
-        });
+        Button hint = new Button("Lihat petunjuk",
+                event -> hintText.setVisible(hasHint && !hintText.isVisible()));
         Button next = new Button("Berikutnya →", event -> navigateCard(1));
         next.setEnabled(index < cards.size() - 1);
         HorizontalLayout controls = new HorizontalLayout(previous, flip, hint, next);
