@@ -26,8 +26,10 @@ public class LoginView extends VerticalLayout {
         panel.setWidth("440px");
         panel.setMaxWidth("100%");
         TextField username = new TextField("Username");
+        username.setId("login-username");
         username.setPlaceholder("Username akun Anda");
         PasswordField password = new PasswordField("Kata sandi");
+        password.setId("login-password");
         Button submit = new Button("Masuk", event -> {
             try {
                 AuthSession.signIn(login.execute(username.getValue(), password.getValue()));
@@ -36,6 +38,7 @@ public class LoginView extends VerticalLayout {
                 Notification.show(exception.getMessage(), 4000, Notification.Position.MIDDLE);
             }
         });
+        submit.setId("login-submit");
         submit.addClassName("primary-action");
         submit.addClickShortcut(Key.ENTER).listenOn(username, password);
         Anchor register = new Anchor("register", "Belum punya akun? Daftar");
