@@ -28,11 +28,15 @@ class ApplicationTest {
         DotenvBuilder builder = mock(DotenvBuilder.class);
         Dotenv dotenv = mock(Dotenv.class);
         String oldValue = System.getProperty("SCICARD_TEST_DOTENV");
+        String oldEmptyValue = System.getProperty("SCICARD_TEST_EMPTY");
         String oldConnection = System.getProperty("DB_CONNECTION");
         System.setProperty("DB_CONNECTION", "POSTGRESQL");
+        System.setProperty("SCICARD_TEST_EMPTY", "existing");
         when(builder.ignoreIfMissing()).thenReturn(builder);
         when(builder.load()).thenReturn(dotenv);
-        when(dotenv.entries()).thenReturn(Set.of(new DotenvEntry("SCICARD_TEST_DOTENV", "loaded")));
+        when(dotenv.entries()).thenReturn(Set.of(
+                new DotenvEntry("SCICARD_TEST_DOTENV", "loaded"),
+                new DotenvEntry("SCICARD_TEST_EMPTY", "")));
 
         try (var dotenvMock = mockStatic(Dotenv.class);
              var springMock = mockStatic(SpringApplication.class)) {
@@ -43,9 +47,11 @@ class ApplicationTest {
             Application.main(args);
 
             assertEquals("loaded", System.getProperty("SCICARD_TEST_DOTENV"));
+            assertEquals("existing", System.getProperty("SCICARD_TEST_EMPTY"));
             springMock.verify(() -> SpringApplication.run(Application.class, args));
         } finally {
             restoreProperty("SCICARD_TEST_DOTENV", oldValue);
+            restoreProperty("SCICARD_TEST_EMPTY", oldEmptyValue);
             restoreProperty("DB_CONNECTION", oldConnection);
         }
     }

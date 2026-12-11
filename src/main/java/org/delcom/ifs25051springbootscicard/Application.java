@@ -21,7 +21,12 @@ public class Application implements AppShellConfigurator {
 
     public static void main(String[] args) {
         Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
-        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+        dotenv.entries().forEach(entry -> {
+            String value = entry.getValue();
+            if (!value.isBlank()) {
+                System.setProperty(entry.getKey(), value);
+            }
+        });
         validateDatabaseConnection(System.getProperty("DB_CONNECTION", System.getenv("DB_CONNECTION")));
         SpringApplication.run(Application.class, args);
     }
