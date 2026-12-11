@@ -49,6 +49,12 @@ vaadin-app-layout::part(navbar) {
   backdrop-filter: blur(12px);
 }
 
+.app-navbar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
 vaadin-app-layout::part(drawer) {
   background: #ffffff;
   border-right: 1px solid var(--scicard-border);
@@ -319,7 +325,7 @@ vaadin-drawer-toggle {
 }
 
 .dashboard-hero .primary-action {
-  color: var(--scicard-green-dark);
+  color: var(--scicard-ink);
   background: #f3c45f;
   box-shadow: 0 6px 16px rgb(7 42 34 / 20%);
 }

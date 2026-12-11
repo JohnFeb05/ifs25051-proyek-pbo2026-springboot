@@ -206,6 +206,9 @@
     <profiles>
         <profile>
             <id>production</id>
+            <properties>
+                <vaadin.force.production.build>true</vaadin.force.production.build>
+            </properties>
             <build>
                 <plugins>
                     <plugin>

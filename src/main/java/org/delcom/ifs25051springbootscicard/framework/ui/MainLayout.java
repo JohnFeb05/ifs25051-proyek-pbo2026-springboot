@@ -4,6 +4,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.AfterNavigationEvent;
@@ -22,7 +23,10 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
         Span brand = new Span("SciCard");
         brand.addClassName("brand");
         identity.addClassName("identity");
-        addToNavbar(toggle, brand, identity);
+        Div navbar = new Div(toggle, brand, identity);
+        navbar.addClassName("app-navbar");
+        navbar.getElement().setAttribute("role", "banner");
+        addToNavbar(navbar);
         menu.setSpacing(false);
         menu.addClassName("nav-menu");
         menu.add(nav("Dashboard", "dashboard"), nav("Jelajahi", "explore"),

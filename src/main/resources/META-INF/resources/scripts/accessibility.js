@@ -2,8 +2,9 @@
   const labelIndicator = (node) => {
     if (!(node instanceof Element)) return;
     if (node.matches("vaadin-connection-indicator")) {
-      node.setAttribute("role", "status");
+      node.setAttribute("role", "region");
       node.setAttribute("aria-label", "Status koneksi");
+      node.setAttribute("aria-live", "polite");
     }
     node.querySelectorAll("vaadin-connection-indicator").forEach(labelIndicator);
   };

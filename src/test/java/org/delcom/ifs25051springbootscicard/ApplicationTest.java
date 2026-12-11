@@ -1,9 +1,10 @@
 package org.delcom.ifs25051springbootscicard;
 
+import com.vaadin.flow.component.page.Inline;
+import com.vaadin.flow.server.AppShellSettings;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.cdimascio.dotenv.DotenvBuilder;
 import io.github.cdimascio.dotenv.DotenvEntry;
-import com.vaadin.flow.server.AppShellSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 
@@ -21,6 +22,8 @@ class ApplicationTest {
         application.configurePage(settings);
 
         verify(settings).setPageTitle("SciCard | Belajar Sains");
+        verify(settings).addInlineFromFile(
+                "META-INF/resources/scripts/accessibility.js", Inline.Wrapping.JAVASCRIPT);
     }
 
     @Test

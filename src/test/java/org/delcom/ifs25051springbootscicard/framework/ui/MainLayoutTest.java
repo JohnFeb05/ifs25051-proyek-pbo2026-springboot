@@ -2,6 +2,7 @@ package org.delcom.ifs25051springbootscicard.framework.ui;
 
 import com.github.mvysny.kaributesting.v10.MockVaadin;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.AfterNavigationEvent;
 import com.vaadin.flow.router.Location;
 import org.delcom.ifs25051springbootscicard.domain.entity.User;
@@ -42,7 +43,15 @@ class MainLayoutTest {
         MockVaadin.setup();
         AuthSession.signIn(user(Role.ADMIN));
 
-        assertDoesNotThrow(MainLayout::new);
+        MainLayout layout = assertDoesNotThrow(MainLayout::new);
+        Div banner = layout.getChildren()
+                .filter(component -> component instanceof Div
+                        && "banner".equals(component.getElement().getAttribute("role")))
+                .map(Div.class::cast)
+                .findFirst()
+                .orElseThrow();
+        assertTrue(banner.getChildren().anyMatch(component ->
+                component.getElement().getClassList().contains("brand")));
     }
 
     private static User user(Role role) {
