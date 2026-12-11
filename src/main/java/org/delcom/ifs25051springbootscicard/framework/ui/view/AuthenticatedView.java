@@ -8,6 +8,10 @@ import org.delcom.ifs25051springbootscicard.domain.entity.User;
 import org.delcom.ifs25051springbootscicard.framework.security.AuthSession;
 
 abstract class AuthenticatedView extends VerticalLayout implements BeforeEnterObserver {
+    AuthenticatedView() {
+        getElement().setAttribute("role", "main");
+    }
+
     protected User user() { return AuthSession.currentUser(); }
 
     @Override public void beforeEnter(BeforeEnterEvent event) {

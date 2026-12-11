@@ -20,6 +20,7 @@ import org.delcom.ifs25051springbootscicard.usecase.auth.LoginUserUseCase;
 public class LoginView extends VerticalLayout {
     public LoginView(LoginUserUseCase login) {
         setSizeFull();
+        getElement().setAttribute("role", "main");
         addClassNames("auth-page", "login-page");
         VerticalLayout panel = new VerticalLayout();
         panel.addClassName("auth-panel");

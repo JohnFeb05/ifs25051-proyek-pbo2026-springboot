@@ -3,6 +3,7 @@ package org.delcom.ifs25051springbootscicard;
 import io.github.cdimascio.dotenv.Dotenv;
 import io.github.cdimascio.dotenv.DotenvBuilder;
 import io.github.cdimascio.dotenv.DotenvEntry;
+import com.vaadin.flow.server.AppShellSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 
@@ -12,6 +13,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ApplicationTest {
+    @Test
+    void configurePageSetsDefaultTitle() {
+        Application application = new Application();
+        AppShellSettings settings = mock(AppShellSettings.class);
+
+        application.configurePage(settings);
+
+        verify(settings).setPageTitle("SciCard | Belajar Sains");
+    }
+
     @Test
     void mainLoadsDotenvEntriesValidatesDatabaseAndStartsSpring() {
         DotenvBuilder builder = mock(DotenvBuilder.class);

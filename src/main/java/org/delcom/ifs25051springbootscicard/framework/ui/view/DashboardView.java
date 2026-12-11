@@ -4,6 +4,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -60,7 +61,7 @@ public class DashboardView extends AuthenticatedView {
         deckList.setWidthFull();
         deckList.addClassName("deck-list");
         add(welcomePanel(), summaryCards,
-                toolbar, new H3("Koleksi deck"), deckList);
+                toolbar, new H2("Koleksi deck"), deckList);
         refreshSummary();
         refreshDecks();
     }
@@ -72,7 +73,7 @@ public class DashboardView extends AuthenticatedView {
         copy.setSpacing(false);
         copy.addClassName("dashboard-hero-copy");
         copy.add(new Span("RUANG BELAJAR PRIBADI"),
-                new H2("Siap belajar hari ini, " + learnerName + "?"),
+                new H1("Siap belajar hari ini, " + learnerName + "?"),
                 new Paragraph("Bangun kebiasaan belajar sains sedikit demi sedikit. Mulai dari satu kartu, lalu lanjutkan sesuai ritmemu."));
         copy.getChildren().findFirst().ifPresent(component -> component.addClassName("eyebrow"));
         Button explore = new Button("Temukan materi", event -> getUI().ifPresent(ui -> ui.navigate("explore")));

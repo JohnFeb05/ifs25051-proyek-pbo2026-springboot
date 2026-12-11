@@ -50,6 +50,7 @@ class ProfileViewTest {
 
         ProfileView view = createView();
 
+        assertEquals("main", view.getElement().getAttribute("role"));
         assertEquals(USER_WITH_USERNAME.name(), find(view, TextField.class,
                 field -> "Nama".equals(field.getLabel())).getValue());
         assertTrue(find(view, TextField.class, field -> "Username".equals(field.getLabel())).isReadOnly());

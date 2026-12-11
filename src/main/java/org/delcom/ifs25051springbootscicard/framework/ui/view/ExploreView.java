@@ -1,8 +1,8 @@
 package org.delcom.ifs25051springbootscicard.framework.ui.view;
 
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
-import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -18,12 +18,12 @@ public class ExploreView extends AuthenticatedView {
     public ExploreView(GetDecksUseCase decks, ClonePublicDeckUseCase cloneDeck) {
         addClassName("page-shell");
         setWidthFull();
-        add(new H2("Jelajahi deck publik"));
+        add(new H1("Jelajahi deck publik"));
         if (user() != null) {
             decks.publicDecks().stream().filter(deck -> !deck.userId().equals(user().id())).forEach(deck -> {
                 VerticalLayout item = new VerticalLayout();
                 item.addClassName("deck-card");
-                item.add(new H3(deck.title()), new Paragraph(deck.subject().name()),
+                item.add(new H2(deck.title()), new Paragraph(deck.subject().name()),
                         new Paragraph(deck.description() == null ? "" : deck.description()));
                 item.add(new Button("Salin ke koleksiku", event -> {
                     try {

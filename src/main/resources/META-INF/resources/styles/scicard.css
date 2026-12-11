@@ -141,6 +141,7 @@ vaadin-drawer-toggle {
   gap: 1.25rem;
 }
 
+.page-shell h1,
 .page-shell h2 {
   margin: 0.25rem 0 0.35rem;
   color: var(--scicard-ink);
@@ -149,7 +150,8 @@ vaadin-drawer-toggle {
   letter-spacing: -0.04em;
 }
 
-.page-shell h3 {
+.page-shell h3,
+.deck-card h2 {
   margin: 0.2rem 0;
   color: var(--scicard-ink);
   font-size: 1.12rem;
@@ -302,7 +304,7 @@ vaadin-drawer-toggle {
   text-transform: uppercase;
 }
 
-.dashboard-hero h2 {
+.dashboard-hero h1 {
   margin: 0.25rem 0 0;
   color: #fff;
   font-size: clamp(1.8rem, 4vw, 2.7rem);

@@ -18,6 +18,7 @@ import org.delcom.ifs25051springbootscicard.usecase.auth.RegisterUserUseCase;
 public class RegisterView extends VerticalLayout {
     public RegisterView(RegisterUserUseCase register) {
         setSizeFull();
+        getElement().setAttribute("role", "main");
         addClassName("auth-page");
         VerticalLayout panel = new VerticalLayout();
         panel.addClassName("auth-panel");

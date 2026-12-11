@@ -3,7 +3,7 @@ package org.delcom.ifs25051springbootscicard.framework.ui.view;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -26,7 +26,7 @@ public class ProfileView extends AuthenticatedView {
         addClassName("page-shell");
         setWidthFull();
         if (user() == null) return;
-        add(new H2("Profil"));
+        add(new H1("Profil"));
         TextField name = new TextField("Nama");
         name.setValue(user().name());
         name.setWidth(FIELD_WIDTH);

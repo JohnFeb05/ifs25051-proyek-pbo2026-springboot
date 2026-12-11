@@ -2,7 +2,9 @@ package org.delcom.ifs25051springbootscicard.framework.ui.component;
 
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.dependency.JavaScript;
 
+@JavaScript("https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js")
 public class ScienceFormulaRenderer extends Div {
     public ScienceFormulaRenderer(String text) {
         addClassName("formula-renderer");

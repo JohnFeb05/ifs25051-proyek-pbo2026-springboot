@@ -4,7 +4,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.html.Anchor;
-import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.AfterNavigationEvent;
@@ -20,7 +19,7 @@ public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
     public MainLayout() {
         DrawerToggle toggle = new DrawerToggle();
-        H2 brand = new H2("SciCard");
+        Span brand = new Span("SciCard");
         brand.addClassName("brand");
         identity.addClassName("identity");
         addToNavbar(toggle, brand, identity);
