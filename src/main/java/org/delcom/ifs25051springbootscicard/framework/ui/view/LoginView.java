@@ -27,10 +27,14 @@ public class LoginView extends VerticalLayout {
         panel.setWidth("440px");
         panel.setMaxWidth("100%");
         TextField username = new TextField("Username");
-        username.setId("login-username");
+        username.setId("login-username-field");
+        username.addAttachListener(event -> username.getElement()
+                .executeJs("this.updateComplete.then(() => this.inputElement.id = $0)", "login-username"));
         username.setPlaceholder("Username akun Anda");
         PasswordField password = new PasswordField("Kata sandi");
-        password.setId("login-password");
+        password.setId("login-password-field");
+        password.addAttachListener(event -> password.getElement()
+                .executeJs("this.updateComplete.then(() => this.inputElement.id = $0)", "login-password"));
         Button submit = new Button("Masuk", event -> {
             try {
                 AuthSession.signIn(login.execute(username.getValue(), password.getValue()));

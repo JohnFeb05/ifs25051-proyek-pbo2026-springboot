@@ -28,8 +28,8 @@ class LoginViewTest {
         UI.getCurrent().add(view);
 
         assertEquals("main", view.getElement().getAttribute("role"));
-        assertEquals("login-username", find(view, TextField.class).getId().orElseThrow());
-        assertEquals("login-password", find(view, PasswordField.class).getId().orElseThrow());
+        assertEquals("login-username-field", find(view, TextField.class).getId().orElseThrow());
+        assertEquals("login-password-field", find(view, PasswordField.class).getId().orElseThrow());
         assertEquals("login-submit", find(view, Button.class).getId().orElseThrow());
     }
 
