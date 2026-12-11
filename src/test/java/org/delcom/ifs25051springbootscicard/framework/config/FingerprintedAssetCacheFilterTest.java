@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FingerprintedAssetCacheFilterTest {
-    private final FingerprintedAssetCacheFilter filter = new FingerprintedAssetCacheFilter();
+    private final FingerprintedAssetCacheFilter filter = new FingerprintedAssetCacheFilter("/VAADIN/build/");
 
     @Test
     void cachesFingerprintVaadinBuildAssetsForOneYear() throws Exception {
@@ -50,20 +50,20 @@ class FingerprintedAssetCacheFilterTest {
 
     @Test
     void recognizesFingerprintedAssetPaths() {
-        assertTrue(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/client-AbCd1234.js"));
-        assertTrue(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/styles-AbCd1234.css"));
-        assertTrue(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/dir/sub-AbCd1234.js"));
-        assertTrue(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/c-Ab_Cd12.js"));
-        assertTrue(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/\u00e9-AbCd1234.js"));
+        assertTrue(filter.isFingerprintedAsset("/VAADIN/build/client-AbCd1234.js"));
+        assertTrue(filter.isFingerprintedAsset("/VAADIN/build/styles-AbCd1234.css"));
+        assertTrue(filter.isFingerprintedAsset("/VAADIN/build/dir/sub-AbCd1234.js"));
+        assertTrue(filter.isFingerprintedAsset("/VAADIN/build/c-Ab_Cd12.js"));
+        assertTrue(filter.isFingerprintedAsset("/VAADIN/build/\u00e9-AbCd1234.js"));
     }
 
     @Test
     void rejectsPathsWithoutValidFingerprint() {
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/client.js"));
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/client-AbCd1234.map"));
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/other/client-AbCd1234.js"));
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/-AbCd1234.js"));
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/client-Ab.js"));
-        assertFalse(FingerprintedAssetCacheFilter.isFingerprintedAsset("/VAADIN/build/a-Ab$Cd1234.js"));
+        assertFalse(filter.isFingerprintedAsset("/VAADIN/build/client.js"));
+        assertFalse(filter.isFingerprintedAsset("/VAADIN/build/client-AbCd1234.map"));
+        assertFalse(filter.isFingerprintedAsset("/other/client-AbCd1234.js"));
+        assertFalse(filter.isFingerprintedAsset("/VAADIN/build/-AbCd1234.js"));
+        assertFalse(filter.isFingerprintedAsset("/VAADIN/build/client-Ab.js"));
+        assertFalse(filter.isFingerprintedAsset("/VAADIN/build/a-Ab$Cd1234.js"));
     }
 }

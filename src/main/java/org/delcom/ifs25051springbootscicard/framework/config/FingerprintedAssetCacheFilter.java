@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -13,8 +14,14 @@ import java.io.IOException;
 @Component
 public class FingerprintedAssetCacheFilter extends OncePerRequestFilter {
     private static final String CACHE_CONTROL = "public, max-age=31536000, immutable";
-    private static final String BUILD_PATH = "/VAADIN/build/";
     private static final int MIN_FINGERPRINT_LENGTH = 6;
+
+    private final String buildPath;
+
+    public FingerprintedAssetCacheFilter(
+            @Value("${scicard.assets.build-path:/VAADIN/build/}") String buildPath) {
+        this.buildPath = buildPath;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -48,18 +55,28 @@ public class FingerprintedAssetCacheFilter extends OncePerRequestFilter {
      * Mengenali berkas hasil build Vaadin yang namanya memuat fingerprint, misalnya
      * /VAADIN/build/client-AbCd1234.js. Dibuat tanpa regex agar waktu prosesnya selalu linear.
      */
-    static boolean isFingerprintedAsset(String path) {
-        int extension = path.endsWith(".js") ? 3 : path.endsWith(".css") ? 4 : 0;
-        if (extension == 0 || !path.startsWith(BUILD_PATH)) {
+    boolean isFingerprintedAsset(String path) {
+        int extension = extensionLength(path);
+        if (extension == 0 || !path.startsWith(buildPath)) {
             return false;
         }
         int end = path.length() - extension;
         int first = end;
-        while (first > BUILD_PATH.length() && isFingerprintChar(path.charAt(first - 1))) {
+        while (first > buildPath.length() && isFingerprintChar(path.charAt(first - 1))) {
             first--;
         }
         int dash = path.lastIndexOf('-', end - MIN_FINGERPRINT_LENGTH - 1);
-        return dash >= Math.max(first, BUILD_PATH.length() + 1);
+        return dash >= Math.max(first, buildPath.length() + 1);
+    }
+
+    private static int extensionLength(String path) {
+        if (path.endsWith(".js")) {
+            return 3;
+        }
+        if (path.endsWith(".css")) {
+            return 4;
+        }
+        return 0;
     }
 
     private static boolean isFingerprintChar(char c) {
