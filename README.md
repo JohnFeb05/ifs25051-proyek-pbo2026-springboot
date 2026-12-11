@@ -12,6 +12,7 @@ Web flashcards for science concepts, built with Java 25, Spring Boot, Vaadin, JD
 
 The application creates its schema at startup. Uploaded profile images and diagrams are stored in the configured `UPLOAD_DIR`. AI flashcard generation is enabled when `OPENAI_KEY`, `OPENAI_ENDPOINT`, and `OPENAI_MODEL` are configured.
 Passwords are stored using BCrypt. Accounts with legacy SHA-256 password hashes are no longer supported and must be removed from the database.
+On startup, the configured `ROOT_USERNAME` account's password is synchronized to `ROOT_PASSWORD`; other account details are preserved.
 Users sign in with a username. Existing accounts receive a username from the part of their email before `@`; a numeric suffix is added if that username is already taken.
 New account registration asks only for a username and password. The display name initially matches the username and can be changed later in the profile.
 

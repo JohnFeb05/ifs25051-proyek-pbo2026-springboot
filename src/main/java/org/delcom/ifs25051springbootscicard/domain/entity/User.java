@@ -13,4 +13,8 @@ public record User(String id, String name, String email, String username, String
     public User withUsername(String newUsername) {
         return new User(id, name, email, newUsername, password, role, photoPath, streakDays, lastStudyDate, createdAt);
     }
+
+    public User withPassword(String newPassword) {
+        return new User(id, name, email, username, newPassword, role, photoPath, streakDays, lastStudyDate, createdAt);
+    }
 }

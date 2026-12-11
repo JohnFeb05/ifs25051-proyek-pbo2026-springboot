@@ -42,15 +42,22 @@ class AuthUseCaseTest {
                 () -> new LoginUserUseCase(users, hasher).execute("ada@example.com", "strong-pass"));
     }
 
-    @Test void seededAdminCanLogInWithUsername() {
+    @Test void seededAdminPasswordStaysSynchronizedWithConfiguration() {
         var users = new InMemoryUserRepository();
         var hasher = new BCryptPasswordHasher();
-        new SeedAdminUseCase(users, hasher).execute("Administrator", "admin", "strong-pass");
+        var seed = new SeedAdminUseCase(users, hasher);
+        seed.execute("Administrator", "admin", "strong-pass");
 
         var loggedIn = new LoginUserUseCase(users, hasher).execute("ADMIN", "strong-pass");
 
         assertEquals(Role.ADMIN, loggedIn.role());
         assertEquals("admin", loggedIn.username());
         assertNull(loggedIn.email());
+
+        seed.execute("Administrator", "admin", "updated-pass");
+        assertThrows(IllegalArgumentException.class,
+                () -> new LoginUserUseCase(users, hasher).execute("admin", "strong-pass"));
+        assertEquals(loggedIn.id(),
+                new LoginUserUseCase(users, hasher).execute("admin", "updated-pass").id());
     }
 }

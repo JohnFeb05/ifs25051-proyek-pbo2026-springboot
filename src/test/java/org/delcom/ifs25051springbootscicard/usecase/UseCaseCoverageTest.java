@@ -69,7 +69,7 @@ class UseCaseCoverageTest {
     }
 
     @Test
-    void adminSeedingIsOptionalAndDoesNotReplaceExistingAdmin() {
+    void adminSeedingSynchronizesConfiguredPasswordWithoutReplacingExistingAdmin() {
         var users = new InMemoryUserRepository();
         var passwords = new StubPasswordHasher();
         var seed = new SeedAdminUseCase(users, passwords);
@@ -88,7 +88,12 @@ class UseCaseCoverageTest {
         assertEquals("Administrator", users.findByUsername("second-root").orElseThrow().name());
         seed.execute("Replacement", "root", "another");
         assertEquals(2, users.findAll().size());
-        assertEquals("Administrator", users.findByUsername("root").orElseThrow().name());
+        var root = users.findByUsername("root").orElseThrow();
+        assertEquals("Administrator", root.name());
+        assertEquals("hashed:another", root.password());
+        assertThrows(IllegalArgumentException.class,
+                () -> new LoginUserUseCase(users, passwords).execute("root", "password"));
+        assertEquals(root.id(), new LoginUserUseCase(users, passwords).execute("root", "another").id());
     }
 
     @Test

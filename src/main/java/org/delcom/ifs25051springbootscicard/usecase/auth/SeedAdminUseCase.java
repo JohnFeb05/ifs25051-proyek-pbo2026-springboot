@@ -20,9 +20,12 @@ public class SeedAdminUseCase {
     public void execute(String name, String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) return;
         String normalizedUsername = username.trim().toLowerCase(Locale.ROOT);
-        if (users.findByUsername(normalizedUsername).isEmpty()) {
+        var existing = users.findByUsername(normalizedUsername);
+        if (existing.isEmpty()) {
             users.save(new User(UUID.randomUUID().toString(), name == null || name.isBlank() ? "Administrator" : name,
                     null, normalizedUsername, passwords.hash(password), Role.ADMIN, null, 0, null, LocalDateTime.now()));
+        } else if (!passwords.matches(password, existing.get().password())) {
+            users.save(existing.get().withPassword(passwords.hash(password)));
         }
     }
 }
