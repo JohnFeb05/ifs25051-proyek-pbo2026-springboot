@@ -54,6 +54,10 @@ class AuthUseCaseTest {
         assertEquals("admin", loggedIn.username());
         assertNull(loggedIn.email());
 
+        String originalHash = loggedIn.password();
+        seed.execute("Administrator", "admin", "strong-pass");
+        assertEquals(originalHash, users.findByUsername("admin").orElseThrow().password());
+
         seed.execute("Administrator", "admin", "updated-pass");
         assertThrows(IllegalArgumentException.class,
                 () -> new LoginUserUseCase(users, hasher).execute("admin", "strong-pass"));
